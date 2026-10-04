@@ -51,7 +51,6 @@ Copy-Item -LiteralPath $PreviewImage -Destination (Join-Path $package 'preview.j
 Copy-Item -LiteralPath (Join-Path $root 'README.md') -Destination $package
 New-Item -ItemType Directory -Path (Join-Path $package 'docs') | Out-Null
 Copy-Item -LiteralPath (Join-Path $root 'docs\LEGACY.md') -Destination (Join-Path $package 'docs')
-Copy-Item -LiteralPath (Join-Path $root 'docs\WORKSHOP.bbcode') -Destination (Join-Path $package 'docs')
 Copy-Item -LiteralPath (Join-Path $root 'LICENSE') -Destination $package
 Write-Host "Mod content directory (new plugin + legacy textures): $package"
 Write-Host "New assets: $($files.Count); preserved legacy assets: $($legacyFiles.Count). No legacy plugin DLL, BepInEx runtime, game DLLs or authoring scripts included."

@@ -4,8 +4,6 @@
 
 ![鹏城校服包预览](preview.jpg)
 
-完整工坊介绍（BBCode）保存在 [docs/WORKSHOP.bbcode](docs/WORKSHOP.bbcode)；`manifest.json` 仅保留游戏内显示用的简洁纯文本说明。
-
 ## 1.94 新版安装
 
 1. 订阅 **[鹏城校服包](https://steamcommunity.com/sharedfiles/filedetails/?id=3674253581)**，在游戏内启用本 Mod，然后**重启游戏**。
