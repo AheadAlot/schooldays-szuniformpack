@@ -1,0 +1,8 @@
+/dist/
+/build/
+/参考图/
+/其他Mod自用/
+__pycache__/
+*.pyc
+*.swp
+*.swo
