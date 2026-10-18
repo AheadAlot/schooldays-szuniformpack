@@ -23,7 +23,7 @@ namespace PengchengUniform
             if (scroll == null || scroll.content == null || scroll.viewport == null) return;
             RectTransform rect = GetComponent<RectTransform>();
             float offset = scroll.content.anchoredPosition.y;
-            float top = offset + rect.anchoredPosition.y + rect.rect.height * 0.5f;
+            float top = offset + rect.anchoredPosition.y + rect.rect.height * (1f - rect.pivot.y);
             float bottom = top - rect.rect.height;
             if (top > 0) offset -= top;
             else if (bottom < -scroll.viewport.rect.height) offset += -scroll.viewport.rect.height - bottom;

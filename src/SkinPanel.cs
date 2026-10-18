@@ -10,7 +10,7 @@ using Object = UnityEngine.Object;
 namespace PengchengUniform
 {
     // Native uGUI, hosted by BaseUnityPlugin; BepInEx 5 itself does not provide a skin UI.
-    internal sealed class SkinPanel : IDisposable
+    internal sealed partial class SkinPanel : IDisposable
     {
         private const int PageSize = 8;
         private const float RowHeight = 56f;
@@ -29,8 +29,8 @@ namespace PengchengUniform
         private readonly GameObject overlay;
         private readonly RectTransform rows;
         private readonly Text pageLabel;
-        private readonly Text keyLabel;
-        private readonly Button keyButton;
+        private Text keyLabel;
+        private Button keyButton;
         private readonly Text feedback;
         private readonly Text presetLabel;
         private readonly Text emptyLabel;
@@ -100,7 +100,7 @@ namespace PengchengUniform
             panel.GetComponent<Image>().color = Paper;
             Label(panel, "鹏城校服包", -202, 342, 900, 52, 34);
             live2DButton = Button(panel, "", 500, 342, 304, 44, ToggleLive2D);
-            feedback = Label(panel, "整包替换，或逐项轮换。选择自动保存，不修改存档。", 0, 294, 1304, 32, 18);
+            feedback = Label(panel, "选择整包预设，或逐项轮换皮肤。选择自动保存。", 0, 294, 1304, 32, 18);
             feedback.color = Muted;
             Rule(panel, 0, 258, 1304, 1);
             Rule(panel, -312, -18, 1, 548);
@@ -163,10 +163,9 @@ namespace PengchengUniform
             pageLabel.alignment = TextAnchor.MiddleCenter;
             close = Button(panel, "返回游戏", 546, -356, 212, 52, Toggle);
             StyleButton(close, true);
-            keyButton = Button(panel, "", -492, -356, 320, 52, BeginHotkeyCapture);
-            keyLabel = keyButton.GetComponentInChildren<Text>();
-            keyLabel.fontSize = keyLabel.resizeTextMaxSize = 16;
-            keyLabel.resizeTextMinSize = 14;
+            Button(panel, "设置", -492, -356, 320, 52, OpenSettings);
+            BuildSettings();
+            BuildDiagnostics();
             overlay.SetActive(false);
             DrawRows();
             }
@@ -182,6 +181,8 @@ namespace PengchengUniform
             bool open = !overlay.activeSelf;
             if (open && EventSystem.current != null) previousSelection = EventSystem.current.currentSelectedGameObject;
             if (!open) EndHotkeyCapture();
+            settingsPanel.SetActive(false);
+            diagnosticPanel.SetActive(false);
             overlay.SetActive(open);
             if (EventSystem.current != null)
                 EventSystem.current.SetSelectedGameObject(open ? close.gameObject : previousSelection);
@@ -196,8 +197,7 @@ namespace PengchengUniform
             keyButton.interactable = false;
             if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
             UpdateHotkeyLabel();
-            feedback.text = "请按新的面板快捷键，Esc 取消。";
-            feedback.color = Muted;
+            settingsStatus.text = "请按新的快捷键，Esc 取消。";
         }
 
         // Return true even on completion so the captured key cannot close the panel this frame.
@@ -209,8 +209,7 @@ namespace PengchengUniform
             if (keyboard.escapeKey.wasPressedThisFrame)
             {
                 EndHotkeyCapture();
-                feedback.text = "已取消修改快捷键，仍使用 " + toggleKey() + "。";
-                feedback.color = Muted;
+                settingsStatus.text = "快捷键保持为 " + toggleKey() + "。";
                 return true;
             }
             foreach (var key in keyboard.allKeys)
@@ -218,9 +217,7 @@ namespace PengchengUniform
                 if (!key.wasPressedThisFrame) continue;
                 bool saved = setToggleKey(key.keyCode);
                 EndHotkeyCapture();
-                feedback.text = saved ? "快捷键已改为 " + toggleKey() + "，已保存。" :
-                    "快捷键保存失败，保留原绑定。请查看 BepInEx/LogOutput.log。";
-                feedback.color = saved ? Muted : Ink;
+                settingsStatus.text = saved ? "快捷键已保存：" + toggleKey() : "保存失败，请查看日志。";
                 return true;
             }
             return true;

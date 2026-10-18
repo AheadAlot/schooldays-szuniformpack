@@ -8,19 +8,38 @@
 
 1. 订阅 **[鹏城校服包](https://steamcommunity.com/sharedfiles/filedetails/?id=3674253581)**，在游戏内启用本 Mod，然后**重启游戏**。
 2. 新版已内置换肤功能，使用游戏自带的 BepInEx 5，**无需手动复制文件、安装 BepInEx 或订阅独立换肤前置**。
-3. 升级前禁用旧 `StudentEdgeTextureReplacer`（工坊 `3673208723`）及此前的独立换肤前置，移走手动安装的旧换肤 DLL，保留配置备份。不要同时启用同一 Mod 的工坊、本地或手动安装副本。
+3. 建议禁用不需要的旧换肤前置，并保留配置备份。不要同时启用同一 Mod 的工坊、本地或手动安装副本。
 
-**临时互斥机制：** BepInEx 检测到旧版 **[贴图替换 Mod](https://steamcommunity.com/sharedfiles/filedetails/?id=3673208723)**（`StudentEdgeTextureReplacer`）插件 DLL 时，会跳过新版鹏城校服包插件的加载，新版换肤功能及 F6 面板不会启用，不会自动禁用或删除旧插件。要使用新版，请禁用上述贴图替换 Mod、移走手动安装的该插件 DLL 后重启游戏；仅保留旧版贴图资源不会触发互斥。
+**旧管理器共存：** 检测到 `StudentEdgeTextureReplacer` 时仍会加载校服包和 F6 面板。可通过 F6 →「设置」→「冲突诊断」查看相关 Hook 并调整同组顺序。
 
 若正式版尚不支持插件自动加载，可在 Steam 库右键“学生时代” → 属性 → 测试版，选择 `test-测试版`；或使用下面的旧版安装方式。
+
+### 1.3.0 更新
+
+- 新增设置页，集中管理面板快捷键和冲突诊断入口。
+- 冲突诊断改为分组列表，显示来源 Mod、换肤 Hook 和优先级。
+- 支持拖动排序、边缘滚动和整组优先级更新；调整失败时回滚。
+- 取消旧皮肤管理器的加载互斥。
 
 ### 换肤与设置
 
 - 按 **F6** 打开/关闭换肤面板，支持整包预设、搜索、分页、逐项轮换和恢复原版。首次使用自动选择普通校服，之后保留选择。
-- 点击面板底部的快捷键按钮后按新键，即可修改并保存；按 Esc 取消。
+- 点击面板底部「设置」，在设置页点击快捷键按钮后按新键，即可修改并保存；按 Esc 取消。
 - **强制禁用 Live2D 默认开启**，使用静态立绘。面板顶部可切换，重新进入对话后生效，必要时重启游戏；恢复原版皮肤不会重置该开关。
 
 设置保存在游戏目录的 `BepInEx/config/com.aheadalot.studentage.szuniformpack.cfg`，皮肤选择保存在 `BepInEx/config/com.aheadalot.studentage.szuniformpack/skin_config.json`，不修改存档。首次使用新版时，若对应的新配置尚不存在，会复制导入此前独立前置的设置；旧 `StudentEdgeTextureReplacer` 的选择需要备份后自行复制到新的皮肤配置路径。
+
+### 换肤冲突诊断
+
+- F6 →「设置」→「冲突诊断」，按换肤入口和 Hook 类型分组展示列表。
+- 每行显示来源 Mod、Harmony owner、补丁方法和 priority，点击该行查看插件信息与 before/after 关系。
+- 拖动行左侧手柄，在同组内调整顺序，松开后自动应用优先级。靠近列表上下边缘可滚动；在组外松开取消此次移动。
+- 列表采用 Harmony 排序，保留 before/after 关系。优先级调整只在当前运行生效，重启恢复默认。
+- 「刷新」重新扫描；「导出日志」将完整来源、DLL 路径和补丁信息写入 `BepInEx/LogOutput.log`。
+- 扫描范围包括 `UISprite`、`L2DModel`、`CfgExtension.IsUseImg`，以及部分 Cubism / Image / Material / SpriteRenderer Hook。
+- 排序按组更新并支持失败回滚；拒绝跨组排序、过期列表和补丁方法重复注册。
+
+构建：`powershell -ExecutionPolicy Bypass -File scripts/build.ps1`。优先级运行时测试：`powershell -ExecutionPolicy Bypass -File scripts/test-diagnostics.ps1`。
 
 ## 旧版安装
 
@@ -40,7 +59,7 @@
 - **按 F1/F2 没有新版面板？** 新版默认使用 **F6**，原工坊介绍的 F1/F2 操作仅对应旧插件。启用或更新 Mod 后须重启游戏。
 - **插件无法运行？** 查看游戏目录的 `BepInEx/LogOutput.log`。建议同时安装 Visual C++ [x64](https://aka.ms/vc14/vc_redist.x64.exe) 和 [x86](https://aka.ms/vc14/vc_redist.x86.exe) 运行库，安装后重启电脑。
 - **人物没有换上校服？** Live2D 贴图可能尚未完成，可开启“强制禁用 Live2D”后重新进入对话。旧版该选项位于 F1 → TextureReplacer；部分场景的静态立绘尺寸可能与原模型不同。
-- **与其他角色或剧情 Mod 冲突？** 其他 Mod 若自行覆盖同一角色贴图，本包可能无法生效；请先检查重复安装及资源覆盖。不承诺与所有替换同一资源的 Mod 兼容。
+- **如何排查多个 Mod 的换肤顺序？** 进入 F6 →「设置」→「冲突诊断」，查看 Hook 来源与优先级，拖动同组条目调整顺序；可导出日志用于反馈。
 - **如何反馈？** 在工坊评论区说明游戏版本、安装方式和问题现象，必要时附日志。
 
 ## 许可证

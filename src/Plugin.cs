@@ -4,8 +4,7 @@ using UnityEngine;
 
 namespace PengchengUniform
 {
-    [BepInPlugin(Id, "鹏城校服包", "1.1.0")]
-    [BepInIncompatibility("StudentEdgeTextureReplacer")]
+    [BepInPlugin(Id, "鹏城校服包", "1.3.0")]
     public sealed class Plugin : BaseUnityPlugin
     {
         public const string Id = "com.aheadalot.studentage.szuniformpack";

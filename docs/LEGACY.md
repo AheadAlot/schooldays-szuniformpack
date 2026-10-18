@@ -28,7 +28,7 @@
 
 1. Steam 游戏属性 → 测试版 → `test-测试版`。
 2. 禁用旧插件 Mod；移走手动安装的旧插件 DLL（保留资源和配置备份），不要覆盖官方自带的 BepInEx / `doorstop_config.ini` / `winhttp.dll`。
-3. 仅订阅、启用新版鹏城校服包，移除此前的独立换肤前置，重启游戏。新版默认按 F6 打开/关闭面板，无屏幕“换肤”入口按钮；可在面板底部点击快捷键按钮后按新键，立即生效并保存，Esc 取消。也可关闭游戏后修改 `BepInEx/config/com.aheadalot.studentage.szuniformpack.cfg` 的 `[UI]/ToggleKey`。
+3. 仅订阅、启用新版鹏城校服包，移除此前的独立换肤前置，重启游戏。新版默认按 F6 打开/关闭面板，无屏幕“换肤”入口按钮；可在面板底部点击「设置」，进入设置页后点击快捷键按钮并按新键，立即生效并保存，Esc 取消；设置页也提供换肤冲突诊断入口。也可关闭游戏后修改 `BepInEx/config/com.aheadalot.studentage.szuniformpack.cfg` 的 `[UI]/ToggleKey`。
 4. 可在关闭游戏后，将旧 `skin_config.json` 复制到 `BepInEx/config/com.aheadalot.studentage.szuniformpack/skin_config.json`；不迁移也能自动使用普通校服。
 
 正式版是否已具备与测试版同样的自动加载支持，以官方更新说明为准。
