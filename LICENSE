@@ -2,6 +2,10 @@ MIT License
 
 Copyright (c) 2026 AheadAlot
 
+本许可证适用于本仓库的源代码（src/、scripts/、tests/）与插件构建产物。
+贴图与图片素材（plugins/ 下的 .png、preview.jpg）不适用本许可证，
+按 LICENSE-ASSETS 授权，禁止商业使用。
+
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
 in the Software without restriction, including without limitation the rights
