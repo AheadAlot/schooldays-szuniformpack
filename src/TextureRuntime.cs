@@ -50,7 +50,8 @@ namespace PengchengUniform
             string resource = source.url.Replace('\\', '/');
             if (resource.StartsWith("Textures/", StringComparison.OrdinalIgnoreCase)) resource = resource.Substring(9);
             // Do not interfere with absolute paths or another mod's external textures.
-            if (!catalog.Entries.Any(e => e.Type != "l2d" && resource == e.Type + "/" + e.Name)) return;
+            if (!catalog.IsOverride(resource) &&
+                !catalog.Entries.Any(e => e.Type != "l2d" && resource == e.Type + "/" + e.Name)) return;
             Prune();
             Sprite original = sprite;
             string path = catalog.Resolve(resource);

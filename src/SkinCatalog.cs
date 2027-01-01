@@ -24,9 +24,12 @@ namespace PengchengUniform
     public sealed class SkinCatalog
     {
         public const string Original = "默认";
+        // Files named *尺寸修复 are unconditional replacements for their own resource and never appear in the UI.
+        public const string SizeFixSuffix = "尺寸修复";
         public readonly List<SkinEntry> Entries = new List<SkinEntry>();
         public readonly SortedDictionary<string, SkinConfig> Presets = new SortedDictionary<string, SkinConfig>(StringComparer.Ordinal);
         private readonly Dictionary<string, SkinEntry> entriesByKey = new Dictionary<string, SkinEntry>();
+        private readonly Dictionary<string, string> overrides = new Dictionary<string, string>(StringComparer.Ordinal);
         private Dictionary<string, string> selections = new Dictionary<string, string>();
         private readonly Action<string> warning;
 
@@ -47,9 +50,16 @@ namespace PengchengUniform
                 string type = Path.GetFileName(typeDir);
                 foreach (string entryDir in Directory.GetDirectories(typeDir).OrderBy(p => p, StringComparer.Ordinal))
                 {
-                    SkinEntry entry = GetEntry(type, Path.GetFileName(entryDir));
+                    string entryName = Path.GetFileName(entryDir);
+                    SkinEntry entry = GetEntry(type, entryName);
                     foreach (string file in Directory.GetFiles(entryDir, "*.png"))
-                        AddSkin(entry, Path.GetFileNameWithoutExtension(file), file);
+                    {
+                        string name = Path.GetFileNameWithoutExtension(file);
+                        if (type != "l2d" && name.EndsWith(SizeFixSuffix, StringComparison.Ordinal))
+                            AddOverride(type, entryName, file);
+                        else
+                            AddSkin(entry, name, file);
+                    }
                     if (type == "l2d")
                         foreach (string skinDir in Directory.GetDirectories(entryDir))
                             if (Directory.GetFiles(skinDir, "*.png").Length > 0)
@@ -81,6 +91,15 @@ namespace PengchengUniform
             if (!entry.Skins.ContainsKey(name)) entry.Skins.Add(name, path);
             else warning("Duplicate skin ignored (first enabled pack wins): " + path);
         }
+
+        private void AddOverride(string type, string name, string path)
+        {
+            string key = type + "/" + name;
+            if (!overrides.ContainsKey(key)) overrides.Add(key, path);
+            else warning("Duplicate size fix ignored (first enabled pack wins): " + path);
+        }
+
+        public bool IsOverride(string resource) { return overrides.ContainsKey(resource); }
 
         private SkinEntry GetEntry(string type, string name)
         {
@@ -148,6 +167,8 @@ namespace PengchengUniform
 
         public string Resolve(string type, string name)
         {
+            string fix;
+            if (overrides.TryGetValue(type + "/" + name, out fix)) return fix;
             SkinEntry entry;
             string path;
             if (!entriesByKey.TryGetValue(name + "_" + type, out entry)) return null;
