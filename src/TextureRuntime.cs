@@ -50,12 +50,11 @@ namespace PengchengUniform
             string resource = source.url.Replace('\\', '/');
             if (resource.StartsWith("Textures/", StringComparison.OrdinalIgnoreCase)) resource = resource.Substring(9);
             // Do not interfere with absolute paths or another mod's external textures.
-            if (!catalog.IsOverride(resource) &&
+            if (catalog.SizeFix(resource) == null && catalog.BuiltInHeight(resource) <= 0 &&
                 !catalog.Entries.Any(e => e.Type != "l2d" && resource == e.Type + "/" + e.Name)) return;
             Prune();
             Sprite original = sprite;
-            string path = catalog.Resolve(resource);
-            Sprite replacement = path == null ? null : GetSprite(path, original);
+            Sprite replacement = GetReplacement(resource, original);
             if (replacement != null) sprite = replacement;
             images[source.image.GetInstanceID()] = new SpriteBinding {
                 Target = new WeakReference(source), Resource = resource, Original = original, Applied = sprite
@@ -104,8 +103,7 @@ namespace PengchengUniform
             {
                 UISprite source = binding.Target.Target as UISprite;
                 if (source == null || source.image == null || source.image.sprite != binding.Original) continue;
-                string path = catalog.Resolve(binding.Resource);
-                Sprite sprite = path == null ? null : GetSprite(path, binding.Original);
+                Sprite sprite = GetReplacement(binding.Resource, binding.Original);
                 source.image.sprite = sprite != null ? sprite : binding.Original;
                 binding.Applied = source.image.sprite;
             }
@@ -139,19 +137,58 @@ namespace PengchengUniform
             }
         }
 
-        private Sprite GetSprite(string path, Sprite original)
+        private Sprite GetReplacement(string resource, Sprite original)
         {
-            string key = path + "|" + original.GetInstanceID();
+            string path = catalog.Resolve(resource);
+            if (path != null) return GetSprite(path, original, resource);
+            float height = ReferenceHeight(resource);
+            return height > 0 ? GetScaledOriginal(original, height) : null;
+        }
+
+        private Sprite GetSprite(string path, Sprite original, string resource)
+        {
+            float height = ReferenceHeight(resource);
+            string key = path + "|" + original.GetInstanceID() + "|" + height;
             Sprite sprite;
             if (sprites.TryGetValue(key, out sprite)) return sprite;
             Texture2D texture = GetTexture(path, false);
             if (texture == null) return null;
+            // The game renders full-body portraits at native size, so a texture's pixel height
+            // decides the on-screen height. Normalize family members to the reference height.
+            float pixelsPerUnit = height > 0 ? original.pixelsPerUnit * texture.height / height : original.pixelsPerUnit;
             Vector2 pivot = new Vector2(original.pivot.x / original.rect.width, original.pivot.y / original.rect.height);
             sprite = Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height), pivot,
-                original.pixelsPerUnit, 0, SpriteMeshType.FullRect, original.border);
+                pixelsPerUnit, 0, SpriteMeshType.FullRect, original.border);
             sprite.name = "PengchengUniform: " + Path.GetFileNameWithoutExtension(path);
             sprites.Add(key, sprite);
             return sprite;
+        }
+
+        private Sprite GetScaledOriginal(Sprite original, float height)
+        {
+            if (original.rect.height <= 0) return null;
+            float scale = original.rect.height / height;
+            if (Mathf.Abs(scale - 1f) < 0.0001f) return null;
+            string key = "original|" + original.GetInstanceID() + "|" + height;
+            Sprite sprite;
+            if (sprites.TryGetValue(key, out sprite)) return sprite;
+            Vector2 pivot = new Vector2(original.pivot.x / original.rect.width, original.pivot.y / original.rect.height);
+            sprite = Sprite.Create(original.texture, original.rect, pivot, original.pixelsPerUnit * scale,
+                0, SpriteMeshType.FullRect, original.border);
+            sprite.name = "PengchengUniform: scaled " + original.name;
+            sprites.Add(key, sprite);
+            return sprite;
+        }
+
+        private float ReferenceHeight(string resource)
+        {
+            string fix = catalog.SizeFix(resource);
+            if (fix != null)
+            {
+                Texture2D texture = GetTexture(fix, false);
+                if (texture != null) return texture.height;
+            }
+            return catalog.BuiltInHeight(resource);
         }
 
         private Texture2D GetTexture(string path, bool live2D)

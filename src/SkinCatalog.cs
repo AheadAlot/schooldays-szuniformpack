@@ -99,7 +99,39 @@ namespace PengchengUniform
             else warning("Duplicate size fix ignored (first enabled pack wins): " + path);
         }
 
-        public bool IsOverride(string resource) { return overrides.ContainsKey(resource); }
+        // Oversized vanilla families render at this reference height without shipping a size-fix PNG.
+        private static readonly Dictionary<string, float> builtInHeights = new Dictionary<string, float>(StringComparer.Ordinal)
+        {
+            { "role_full/role_male2", 2047f }
+        };
+
+        // A size-fix override sets the rendered size for its own resource and its "<name>_*" variants.
+        public string SizeFix(string resource)
+        {
+            foreach (KeyValuePair<string, string> item in overrides)
+                if (MatchesFamily(resource, item.Key)) return item.Value;
+            return null;
+        }
+
+        public float BuiltInHeight(string resource)
+        {
+            foreach (KeyValuePair<string, float> item in builtInHeights)
+                if (MatchesFamily(resource, item.Key)) return item.Value;
+            return 0;
+        }
+
+        private static bool MatchesFamily(string resource, string key)
+        {
+            if (string.IsNullOrEmpty(resource)) return false;
+            int slash = key.IndexOf('/');
+            if (slash <= 0) return false;
+            string prefix = key.Substring(0, slash + 1);
+            if (!resource.StartsWith(prefix, StringComparison.Ordinal)) return false;
+            string name = resource.Substring(prefix.Length);
+            if (name.IndexOf('/') >= 0) return false;
+            string baseName = key.Substring(prefix.Length);
+            return name == baseName || name.StartsWith(baseName + "_", StringComparison.Ordinal);
+        }
 
         private SkinEntry GetEntry(string type, string name)
         {
